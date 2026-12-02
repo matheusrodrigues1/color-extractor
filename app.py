@@ -1,8 +1,8 @@
-import io
+
 import streamlit as st
 import pandas as pd
 from PIL import Image
-from color_extractor import extract_dominant_colors
+from color_extractor import extract_dominant_colors, preprocess_image
 
 st.set_page_config(page_title="Color Extractor", page_icon="🎨", layout="wide")
 
@@ -22,7 +22,50 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file is not None:
     try:
+        # Abre a imagem original no formato RGB.
         image = Image.open(uploaded_file).convert("RGB")
+
+        # --------------------------------------------------
+        # 1. PRÉ-PROCESSAMENTO DA IMAGEM
+        # --------------------------------------------------
+
+        st.subheader("Pré-processamento da imagem")
+
+        # Prepara a imagem para a análise.
+        processed_image, pixels = preprocess_image(image)
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.caption("Imagem original")
+            st.image(image, use_container_width=True)
+
+        with col2:
+            st.caption("Imagem pré-processada")
+            st.image(processed_image, use_container_width=True)
+
+        # Apresenta informações do pré-processamento.
+        st.write(
+            f"**Dimensões após o pré-processamento:** "
+            f"{processed_image.width} × {processed_image.height} pixels"
+        )
+
+        st.write(
+            f"**Quantidade de pixels:** "
+            f"{len(pixels):,}".replace(",", ".")
+        )
+
+        st.info(
+            "A imagem foi convertida para RGB e redimensionada "
+            "mantendo sua proporção, com dimensão máxima de 500 × 500 pixels."
+        )
+
+        st.divider()
+
+        # --------------------------------------------------
+        # 2. EXTRAÇÃO DAS CORES COM K-MEANS
+        # --------------------------------------------------
+
         left, right = st.columns([1, 1])
 
         with left:
@@ -30,14 +73,21 @@ if uploaded_file is not None:
             st.image(image, use_container_width=True)
 
         with st.spinner("Analisando as cores da imagem..."):
+
+            # Envia a imagem e a quantidade de cores escolhida
+            # para a função responsável pela extração.
             colors = extract_dominant_colors(image, number_of_colors)
 
         with right:
             st.subheader("Paleta de cores")
+
             palette_cols = st.columns(min(5, len(colors)))
+
             for index, item in enumerate(colors):
                 with palette_cols[index % len(palette_cols)]:
+
                     hex_color = item["hex"]
+
                     st.markdown(
                         f"""
                         <div style="
@@ -49,10 +99,16 @@ if uploaded_file is not None:
                         """,
                         unsafe_allow_html=True
                     )
+
                     st.markdown(f"**{hex_color}**")
                     st.caption(f'{item["percentage"]:.1f}% da imagem')
 
+        # --------------------------------------------------
+        # 3. DETALHAMENTO DAS CORES
+        # --------------------------------------------------
+
         st.subheader("Detalhamento das cores")
+
         dataframe = pd.DataFrame([
             {
                 "Cor (HEX)": item["hex"],
@@ -63,9 +119,60 @@ if uploaded_file is not None:
             }
             for item in colors
         ])
-        st.dataframe(dataframe, use_container_width=True, hide_index=True)
+
+        st.dataframe(
+            dataframe,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        # --------------------------------------------------
+        # 4. RESULTADOS
+        # --------------------------------------------------
+
+        st.subheader("Resultados")
+
+        # Apresenta um resumo das cores identificadas.
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+            st.metric(
+                "Cores identificadas",
+                len(colors)
+            )
+
+        with col2:
+            st.metric(
+                "Cor predominante",
+                colors[0]["hex"]
+            )
+
+        with col3:
+            st.metric(
+                "Participação da cor predominante",
+                f'{colors[0]["percentage"]:.2f}%'
+            )
+
+        # Gráfico com a participação de cada cor.
+        st.write("Distribuição das cores encontradas:")
+
+        grafico = pd.DataFrame({
+            "Cor": [item["hex"] for item in colors],
+            "Participação (%)": [
+                item["percentage"] for item in colors
+            ]
+        })
+
+        st.bar_chart(
+            grafico.set_index("Cor")
+        )
+
+        # --------------------------------------------------
+        # 5. DOWNLOAD DOS RESULTADOS
+        # --------------------------------------------------
 
         csv_data = dataframe.to_csv(index=False).encode("utf-8-sig")
+
         st.download_button(
             "⬇️ Baixar paleta em CSV",
             data=csv_data,
@@ -77,6 +184,7 @@ if uploaded_file is not None:
             f'{item["hex"]} - {item["percentage"]:.2f}%'
             for item in colors
         )
+
         st.download_button(
             "⬇️ Baixar códigos HEX",
             data=text_data,
@@ -91,17 +199,21 @@ if uploaded_file is not None:
 
     except Exception as error:
         st.error(f"Não foi possível processar a imagem: {error}")
+
 else:
     st.info("Envie uma imagem acima para começar a extração das cores.")
+
     st.markdown(
         """
         **Como usar**
+
         1. Clique em 'Browse files' e selecione uma imagem.
         2. Escolha quantas cores deseja identificar.
-        3. Veja a paleta, os códigos HEX e as porcentagens.
-        4. Se desejar, baixe os resultados.
+        3. Veja o pré-processamento da imagem.
+        4. Consulte a paleta, os códigos HEX e as porcentagens.
+        5. Visualize os resultados.
+        6. Se desejar, baixe os arquivos.
         """
     )
 
 st.divider()
-st.caption("Projeto acadêmico de Processamento Digital de Sinais e Imagens (PDSI).")
