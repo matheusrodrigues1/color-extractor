@@ -4,9 +4,9 @@ import pandas as pd
 from PIL import Image
 from color_extractor import extract_dominant_colors, preprocess_image
 
-st.set_page_config(page_title="Color Extractor", page_icon="🎨", layout="wide")
+st.set_page_config(page_title="Analisador de Cores", page_icon="🎨", layout="wide")
 
-st.title("🎨 Color Extractor")
+st.title("🎨 Analisador de Cores")
 st.write("Envie uma imagem e descubra automaticamente suas cores predominantes.")
 
 with st.sidebar:

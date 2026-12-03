@@ -143,6 +143,3 @@ Substitua `SEU-USUARIO` pelo seu nome de usuário do GitHub.
 ## Autor
 
 Projeto individual desenvolvido para a disciplina de Processamento Digital de Sinais e Imagens (PDSI).
-
-colocar um pre processamento
-resultados
