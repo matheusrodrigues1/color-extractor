@@ -1,8 +1,8 @@
-# 🎨 Color Extractor — Extração de Cores de Imagens
+# 🎨 Analisador de Cores — Extração de Cores de Imagens
 
 Projeto acadêmico de Processamento Digital de Sinais e Imagens (PDSI).
 
-O Color Extractor é uma aplicação que recebe uma imagem e identifica suas cores predominantes. O sistema utiliza o algoritmo **K-Means** para agrupar pixels com cores semelhantes e gerar uma paleta com códigos HEX, valores RGB e participação percentual estimada.
+O Analisador de Cores é uma aplicação que recebe uma imagem e identifica suas cores predominantes. O sistema utiliza o algoritmo **K-Means** para agrupar pixels com cores semelhantes e gerar uma paleta com códigos HEX, valores RGB e participação percentual estimada.
 
 ## Funcionalidades
 
@@ -108,37 +108,6 @@ color-extractor/
 └── tests/
     └── test_color_extractor.py
 ```
-
-## Teste básico
-
-Execute:
-
-```bash
-python -m unittest discover -s tests
-```
-
-## Publicar no GitHub
-
-Crie um repositório público chamado `color-extractor` no GitHub. Depois, dentro da pasta do projeto:
-
-```bash
-git init
-git add .
-git commit -m "Primeira versão do Color Extractor"
-git branch -M main
-git remote add origin https://github.com/SEU-USUARIO/color-extractor.git
-git push -u origin main
-```
-
-Substitua `SEU-USUARIO` pelo seu nome de usuário do GitHub.
-
-## Possíveis melhorias futuras
-
-- Comparar paletas de duas imagens.
-- Permitir copiar um código HEX com um clique.
-- Criar um histórico de imagens analisadas.
-- Adicionar gráficos para visualizar a distribuição das cores.
-- Testar o algoritmo com diferentes quantidades de grupos.
 
 ## Autor
 
